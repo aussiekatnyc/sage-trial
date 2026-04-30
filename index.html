@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1440" />
+<title>Sage — AEO Trial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF8F1;          /* warm off-white */
+    --bg-2:#F4EFE3;        /* deeper warm cream for right rail */
+    --ink:#15201A;         /* near-black with green undertone */
+    --ink-2:#3B4A41;
+    --ink-3:#697569;
+    --ink-4:#9DA59E;
+    --line:#E3DCCB;
+    --line-2:#EFE9DC;
+    --card:#FFFFFF;
+    --forest:#1F3A2E;       /* deep forest green (wordmark / accents) */
+    --forest-2:#2B5240;
+    --moss:#4F7A5A;
+    --lime:#B7E04A;         /* bright lime CTA highlight */
+    --lime-2:#9FCC2D;
+    --sage-soft:#D9E5C8;
+    --sage-tint:#E8EFD8;
+    --warn:#B85C3F;
+    --warn-soft:#F2E1D9;
+    --plum:#5B4A6E;
+    --gold:#A87A2C;
+    --shadow-sm: 0 1px 2px rgba(31,58,46,.04), 0 1px 1px rgba(31,58,46,.03);
+    --shadow-md: 0 1px 2px rgba(31,58,46,.04), 0 6px 24px -10px rgba(31,58,46,.10);
+    --shadow-lg: 0 1px 2px rgba(31,58,46,.04), 0 24px 48px -24px rgba(31,58,46,.18);
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Inter",ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .serif{font-family:"Fraunces","Iowan Old Style",Georgia,serif;font-feature-settings:"ss01","ss02"}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  input,select,textarea{font:inherit;color:inherit}
+
+  /* ---------- App shell ---------- */
+  .app{min-height:100vh;display:flex;flex-direction:column}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 40px 0 40px}
+  .wordmark{display:flex;align-items:center;gap:8px;color:var(--forest)}
+  .wordmark .leaf{width:22px;height:22px;display:inline-block}
+  .wordmark .word{font-family:"Fraunces",serif;font-weight:500;font-size:26px;letter-spacing:-.01em;line-height:1}
+  .progress{display:flex;align-items:center;gap:8px}
+  .progress .dot{width:6px;height:6px;border-radius:50%;background:#D6CFBF}
+  .progress .dot.active{width:22px;border-radius:6px;background:var(--forest)}
+  .progress .dot.done{background:var(--moss)}
+  .backlink{position:absolute;top:30px;left:40px;transform:translateY(40px);font-size:13px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px}
+  .backlink:hover{color:var(--ink)}
+
+  /* layout: two columns */
+  .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:0;align-items:stretch}
+  .stage.full{grid-template-columns:1fr}
+  .left{padding:88px 88px 64px 88px;display:flex;flex-direction:column;min-height:0}
+  .left.narrow{padding:80px 96px 64px 96px}
+  .right{position:relative;background:var(--bg-2);border-left:1px solid var(--line);overflow:hidden}
+  .right .botanical{position:absolute;inset:0;opacity:.55;pointer-events:none}
+  .right .inner{position:relative;height:100%;display:flex;align-items:center;justify-content:center;padding:48px}
+
+  /* footer credit on every screen */
+  .credit{position:fixed;left:40px;bottom:18px;font-size:11px;letter-spacing:.04em;color:var(--ink-4);text-transform:uppercase;font-weight:500;z-index:30}
+  .credit .dot-sep{display:inline-block;width:3px;height:3px;background:var(--ink-4);border-radius:50%;margin:0 8px;vertical-align:middle}
+
+  /* ---------- Type ---------- */
+  .h1{font-family:"Fraunces",serif;font-weight:400;font-size:54px;line-height:1.04;letter-spacing:-.02em;color:var(--ink)}
+  .h1 em{font-style:italic;color:var(--forest)}
+  .h2{font-family:"Fraunces",serif;font-weight:400;font-size:38px;line-height:1.08;letter-spacing:-.02em}
+  .h3{font-family:"Fraunces",serif;font-weight:500;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+  .eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--moss)}
+  .lede{font-size:16px;line-height:1.55;color:var(--ink-2);max-width:60ch}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:var(--r-sm);font-weight:500;font-size:14px;transition:transform .12s ease, background .15s ease, border-color .15s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-primary:hover{background:#0B130E}
+  .btn-primary .arrow{transition:transform .15s ease}
+  .btn-primary:hover .arrow{transform:translateX(3px)}
+  .btn-secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn-secondary:hover{border-color:#CFC6B2}
+  .btn-ghost{color:var(--ink-2);padding:0 4px;height:32px}
+  .btn-ghost:hover{color:var(--ink)}
+  .btn-sm{height:32px;padding:0 12px;font-size:13px;border-radius:6px}
+  .btn-lime{background:var(--lime);color:var(--forest)}
+  .btn-lime:hover{background:var(--lime-2)}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-sm)}
+  .card-pad{padding:28px}
+  .card-pad-lg{padding:36px}
+
+  /* form input */
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field label{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+  .input{height:56px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;font-size:16px;color:var(--ink);box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:10px}
+  .input input{flex:1;border:0;outline:0;background:transparent;font-size:16px}
+  .input .prefix{color:var(--ink-4);font-size:14px}
+  .input:focus-within{border-color:var(--forest);box-shadow:0 0 0 3px rgba(31,58,46,.08)}
+
+  /* testimonial card */
+  .testimonial{width:380px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:28px;box-shadow:var(--shadow-md)}
+  .testimonial blockquote{font-family:"Fraunces",serif;font-size:20px;line-height:1.3;font-style:italic;color:var(--ink);margin:0 0 18px 0;letter-spacing:-.005em}
+  .testimonial .who{font-size:13px;font-weight:600;color:var(--ink)}
+  .testimonial .portrait{width:100%;aspect-ratio:5/4;border-radius:8px;margin-bottom:20px;background-size:cover;background-position:center 20%;background-color:#E5DFCD;filter:grayscale(.85) contrast(.95)}
+  .testimonial .role{font-size:13px;color:var(--ink-3)}
+
+  /* loading */
+  .loading-card{max-width:520px}
+  .progress-bar{height:4px;background:var(--line-2);border-radius:99px;overflow:hidden;margin:18px 0 24px}
+  .progress-bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--moss),var(--lime-2));border-radius:99px;width:0;transition:width .25s linear}
+  .check-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);padding:7px 0}
+  .check-row .marker{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink-4);flex:none}
+  .check-row.done .marker{border-color:var(--moss);background:var(--moss);position:relative}
+  .check-row.done .marker::after{content:"";position:absolute;left:3px;top:5px;width:6px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg)}
+  .check-row.done{color:var(--ink)}
+
+  /* stat tiles */
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .stat{padding:22px 22px 24px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-sm);position:relative}
+  .stat .label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+  .stat .value{font-family:"Fraunces",serif;font-size:44px;font-weight:400;line-height:1;letter-spacing:-.02em;margin-top:14px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+  .stat .value .unit{font-size:18px;color:var(--ink-3)}
+  .stat .sub{font-size:12px;color:var(--ink-3);margin-top:10px}
+  .trend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 7px;border-radius:99px;margin-top:12px}
+  .trend.down{background:var(--warn-soft);color:var(--warn)}
+  .trend.up{background:var(--sage-tint);color:var(--forest-2)}
+
+  /* leaderboard */
+  .lb-row{display:grid;grid-template-columns:24px 1fr 60px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .lb-row:last-child{border-bottom:0}
+  .lb-rank{font-size:11px;color:var(--ink-4);font-weight:600;font-feature-settings:"tnum"}
+  .lb-name{font-size:13.5px;color:var(--ink);font-weight:500}
+  .lb-name .you{display:inline-block;font-size:10px;font-weight:600;color:var(--forest);background:var(--sage-tint);border:1px solid var(--sage-soft);padding:2px 6px;border-radius:4px;margin-left:8px;letter-spacing:.04em;text-transform:uppercase}
+  .lb-bar-wrap{position:relative;height:8px;background:var(--line-2);border-radius:99px;margin-top:6px;overflow:hidden}
+  .lb-bar{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#C9C2B0}
+  .lb-row.you .lb-bar{background:var(--moss)}
+  .lb-row.you .lb-name{font-weight:600}
+  .lb-pct{font-size:13px;font-weight:500;text-align:right;font-feature-settings:"tnum"}
+
+  /* generic table */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+  .tbl th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:10px 14px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:14px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl .num{font-feature-settings:"tnum";text-align:right}
+  .tbl .gap{color:var(--warn);font-weight:600}
+
+  /* tag chips */
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;padding:4px 9px;border-radius:99px;background:var(--bg-2);color:var(--ink-2);border:1px solid var(--line)}
+  .tag.green{background:var(--sage-tint);color:var(--forest);border-color:var(--sage-soft)}
+  .tag.lime{background:var(--lime);color:var(--forest);border-color:var(--lime-2)}
+  .tag.warn{background:var(--warn-soft);color:var(--warn);border-color:#E5BFA8}
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  /* opportunity hero */
+  .hero-opp{padding:32px;background:linear-gradient(180deg,#fff 0%,#FBFAF3 100%);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-md);position:relative;overflow:hidden}
+  .hero-opp::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--lime),var(--moss))}
+  .hero-opp .meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:24px 0;padding:20px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+  .hero-opp .meta .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+  .hero-opp .meta .val{font-family:"Fraunces",serif;font-size:22px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+  .hero-opp .meta .val small{font-family:"Inter",sans-serif;font-size:12px;font-weight:500;color:var(--ink-3);display:block;margin-top:2px}
+  .why-block{background:var(--sage-tint);border:1px solid var(--sage-soft);border-radius:var(--r-md);padding:18px 20px}
+  .why-block .lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--forest);margin-bottom:6px}
+  .why-block p{margin:0;font-family:"Fraunces",serif;font-size:16px;line-height:1.45;color:var(--ink);font-style:italic}
+  .why-block-elevated{background:#F2F7E6;border:1px solid #D6E3BD;border-left:4px solid var(--forest);border-radius:8px;padding:18px 22px;box-shadow:0 1px 0 rgba(31,58,46,.04)}
+  .why-block-elevated .lbl{color:var(--forest);letter-spacing:.12em}
+
+  /* expand chevron icon */
+  .chev-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;color:var(--ink-3);font-size:11px;transition:transform .25s ease}
+  .expand.open .chev-icon{transform:rotate(180deg);color:var(--forest)}
+  .expand-head{transition:background .15s ease}
+
+  /* pub-card states */
+  .pub-card{position:relative}
+  .pub-card.selected{border-color:var(--forest);box-shadow:0 6px 18px -8px rgba(31,58,46,.25);transform:translateY(-2px)}
+  .selected-tag{position:absolute;top:12px;right:12px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--forest);padding:4px 8px;border-radius:99px;display:none}
+  .pub-card.selected .selected-tag{display:inline-block}
+
+  /* primary button disabled */
+  .btn-primary.disabled{background:#C9C2B0;color:#fff;cursor:not-allowed;pointer-events:none}
+  .btn-primary.disabled:hover{transform:none;background:#C9C2B0}
+
+  /* mark-pipeline state */
+  .btn-marked{background:var(--forest)!important;color:#fff!important;border-color:var(--forest)!important}
+
+  /* publish loader */
+  .pub-loader{display:none;align-items:center;gap:14px;margin-top:24px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--ink-2);max-width:420px}
+  .pub-loader.show{display:flex}
+  .spinner{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--forest);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(21,32,26,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:50;padding:40px}
+  .modal-bg.open{display:flex}
+  .modal{background:#fff;border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4);max-width:760px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+  .modal.modal-wide{max-width:920px}
+  .modal-2col{display:grid;grid-template-columns:1fr 200px;gap:0;flex:1;overflow:hidden}
+  .edit-rail{border-left:1px solid var(--line-2);background:#FBFAF3;padding:24px 18px;display:flex;flex-direction:column;gap:6px;overflow:auto}
+  .edit-rail .rail-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px;padding:0 8px}
+  .edit-btn{position:relative;display:flex;align-items:center;gap:10px;padding:10px 12px;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink-2);font-size:13px;font-family:inherit;cursor:pointer;text-align:left;transition:all .15s ease}
+  .edit-btn:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+  .edit-btn .ico{width:16px;height:16px;flex:none;color:var(--ink-3)}
+  .edit-btn:hover .ico{color:var(--forest)}
+  .edit-tooltip{position:absolute;bottom:calc(100% + 6px);left:12px;background:var(--ink);color:#fff;font-size:11px;padding:5px 9px;border-radius:5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease;font-weight:500}
+  .edit-tooltip.show{opacity:1}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:28px 32px 18px;border-bottom:1px solid var(--line-2)}
+  .modal-head h3{font-family:"Fraunces",serif;font-size:24px;font-weight:500;line-height:1.18;letter-spacing:-.01em;margin:0 0 8px}
+  .modal-head .meta{font-size:12px;color:var(--ink-3);font-weight:500}
+  .modal-close{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:14px;flex:none;background:#fff;cursor:pointer}
+  .modal-close:hover{color:var(--ink);border-color:var(--ink-3)}
+  .modal-body{padding:24px 32px 28px;overflow:auto;flex:1}
+  .modal-body h4{font-family:"Fraunces",serif;font-size:18px;font-weight:500;letter-spacing:-.005em;margin:24px 0 8px}
+  .modal-body p{font-size:14px;line-height:1.65;color:var(--ink-2);margin:0 0 14px}
+  .modal-body p:first-child{font-family:"Fraunces",serif;font-size:18px;line-height:1.5;color:var(--ink);font-style:italic}
+  .modal-foot{padding:18px 32px;border-top:1px solid var(--line-2);display:flex;justify-content:flex-end;background:#FBFAF3}
+
+  /* calendar */
+  .cal{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:18px}
+  .cal-day{border:1px solid var(--line);border-radius:8px;padding:14px 10px;text-align:center;background:#fff}
+  .cal-day .dow{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+  .cal-day .date{font-family:"Fraunces",serif;font-size:22px;color:var(--ink);font-weight:500;margin-bottom:10px}
+  .cal-slot{display:block;font-size:11px;color:var(--forest);background:var(--sage-tint);border:1px solid var(--sage-soft);border-radius:4px;padding:5px 6px;margin-top:4px;font-weight:500}
+
+  /* toast */
+  .toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 20px;border-radius:10px;font-size:13px;box-shadow:0 18px 40px -10px rgba(0,0,0,.35);z-index:60;opacity:0;transition:opacity .25s, transform .25s;max-width:560px;line-height:1.5}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast .check-mini{display:inline-block;width:14px;height:14px;background:var(--lime);border-radius:50%;margin-right:8px;vertical-align:middle;position:relative}
+  .toast .check-mini::after{content:"";position:absolute;left:4px;top:5px;width:5px;height:3px;border-left:1.5px solid var(--forest);border-bottom:1.5px solid var(--forest);transform:rotate(-45deg)}
+
+  /* screen 5 confirm + next session */
+  .live-confirm{background:linear-gradient(180deg,#F2F7E6 0%,#E8EFD8 100%);border:1px solid #C7D9A8;border-radius:12px;padding:18px 22px;display:flex;gap:14px;align-items:flex-start}
+
+  /* screen 5 "now running" card */
+  .running-card{background:#FCFAF3}
+  .running-list{margin-top:18px;display:flex;flex-direction:column;gap:0}
+  .running-row{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--line-2)}
+  .running-row:last-child{border-bottom:0}
+  .running-row .r-icon{width:44px;height:44px;border-radius:10px;background:var(--sage-tint);border:1px solid var(--sage-soft);color:var(--forest);display:flex;align-items:center;justify-content:center}
+  .running-row .r-title{font-family:"Fraunces",serif;font-size:16px;font-weight:500;color:var(--ink);letter-spacing:-.005em}
+  .running-row .r-desc{font-size:12.5px;color:var(--ink-3);margin-top:3px;line-height:1.5}
+  .running-row .r-mini{display:flex;align-items:flex-end;gap:4px;margin-top:12px;height:36px}
+  .mini-bar{width:10px;background:linear-gradient(180deg,var(--moss),var(--forest));border-radius:2px 2px 0 0;height:var(--h);opacity:.85}
+  .running-row .r-rows{flex-direction:column;align-items:stretch;gap:5px;height:auto}
+  .mini-row{height:8px;width:var(--w);background:linear-gradient(90deg,var(--forest),var(--moss));border-radius:2px;opacity:.75}
+  .running-row .r-pulse{display:flex;align-items:center;gap:10px;height:auto;margin-top:10px}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;background:#C7991F;box-shadow:0 0 0 0 rgba(199,153,31,.6);animation:pulseDot 1.8s infinite}
+  .pulse-line{flex:1;height:1px;background:linear-gradient(90deg,#C7991F 0%,transparent 80%);max-width:80px}
+  .pulse-tag{font-size:11px;color:var(--ink-2);font-weight:500;background:#fff;border:1px solid var(--line);padding:3px 8px;border-radius:99px}
+  @keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(199,153,31,.6)}70%{box-shadow:0 0 0 8px rgba(199,153,31,0)}100%{box-shadow:0 0 0 0 rgba(199,153,31,0)}}
+  .live-confirm .check-circle{width:24px;height:24px;border-radius:50%;background:var(--forest);position:relative;flex:none;margin-top:2px}
+  .live-confirm .check-circle::after{content:"";position:absolute;left:7px;top:9px;width:8px;height:4px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg)}
+  .live-confirm .url{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--forest);font-weight:500;word-break:break-all}
+  .live-confirm .sub{font-size:12.5px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+  .live-confirm .live-link{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:var(--forest);font-weight:500;text-decoration:underline;text-decoration-color:#B7C99B}
+
+  .next-list{list-style:none;padding:0;margin:14px 0 0}
+  .next-list li{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line-2);font-size:13.5px}
+  .next-list li:last-child{border-bottom:0}
+  .next-list .arr{width:22px;height:22px;border-radius:50%;background:var(--sage-tint);color:var(--forest);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:none;margin-top:1px}
+  .next-list .ttl{color:var(--ink);font-weight:500}
+  .next-list .desc{color:var(--ink-3);font-size:12px;margin-top:2px}
+
+  /* expandable */
+  .expand{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  .expand-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;cursor:pointer;user-select:none}
+  .expand-head:hover{background:#FCFAF3}
+  .expand-head .left-side{display:flex;align-items:center;gap:14px}
+  .expand-head .count-pill{font-size:11px;font-weight:600;color:var(--forest);background:var(--sage-tint);padding:3px 8px;border-radius:99px;border:1px solid var(--sage-soft)}
+  .chev{width:14px;height:14px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(45deg);transition:transform .2s ease;margin-top:-4px}
+  .expand.open .chev{transform:rotate(-135deg);margin-top:4px}
+  .expand-body{display:none;padding:0 22px 18px}
+  .expand.open .expand-body{display:block}
+  .opp-group{padding-top:18px}
+  .opp-group h4{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  .opp-row{display:grid;grid-template-columns:1fr 90px 110px 130px;gap:18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .opp-row:last-child{border-bottom:0}
+  .opp-row .title{font-size:13.5px;color:var(--ink);font-weight:500}
+  .opp-row .vol{font-size:12px;color:var(--ink-3);font-feature-settings:"tnum"}
+  .opp-row .lift{font-size:12px;color:var(--forest);font-weight:600;font-feature-settings:"tnum"}
+
+  /* earned media */
+  .earned-card{background:linear-gradient(180deg,#FBFAF3 0%,#F4EFE3 100%);border:1px dashed #C8BEA1;border-radius:var(--r-lg);padding:32px;position:relative}
+  .earned-row{display:grid;grid-template-columns:160px 1fr 110px 130px;gap:20px;align-items:start;padding:18px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+  .earned-row:last-child{border-bottom:0}
+  .earned-row .src{font-family:"Fraunces",serif;font-size:17px;font-weight:500;color:var(--ink);letter-spacing:-.005em}
+  .earned-row .src small{font-family:"Inter",sans-serif;font-size:11px;font-weight:500;color:var(--ink-3);display:block;margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
+  .earned-row .desc{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .earned-row .impact{font-size:12px;color:var(--warn);font-weight:600;font-feature-settings:"tnum";text-align:right}
+
+  .footer-note{font-size:12px;font-style:italic;color:var(--ink-3);margin-top:18px;line-height:1.5}
+
+  /* publishing */
+  .step-track{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:32px}
+  .step{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid var(--sage-soft);border-radius:99px;font-size:13px;color:var(--forest)}
+  .step .check{width:18px;height:18px;border-radius:50%;background:var(--moss);position:relative;flex:none}
+  .step .check::after{content:"";position:absolute;left:5px;top:6px;width:6px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg)}
+
+  .article-preview{display:grid;grid-template-columns:1fr 1.4fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  .article-preview .doc{background:linear-gradient(180deg,#F4EFE3,#E9E1CB);padding:32px;border-right:1px solid var(--line);position:relative}
+  .doc-page{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 16px;box-shadow:var(--shadow-md);transform:rotate(-1.2deg)}
+  .doc-page .l{height:7px;background:#E3DCCB;border-radius:2px;margin:5px 0}
+  .doc-page .l.t{height:11px;background:var(--ink);width:75%;margin-bottom:11px}
+  .doc-page .l.s{height:8px;background:var(--moss);width:30%;margin-top:14px;margin-bottom:8px}
+  .doc-page .l.short{width:55%}
+  .doc-page .l.med{width:80%}
+  .article-meta{padding:32px}
+  .article-meta h3{margin:0 0 18px;font-family:"Fraunces",serif;font-size:24px;font-weight:500;line-height:1.18;letter-spacing:-.01em}
+  .meta-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2);font-size:13px}
+  .meta-line:last-child{border-bottom:0}
+  .meta-line .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);width:120px;flex:none}
+  .meta-line .v{color:var(--ink);flex:1}
+  .meta-line .v .ok{color:var(--forest);font-weight:600}
+
+  .pub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+  .pub-card{padding:22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);text-align:left;cursor:pointer;transition:border-color .15s, transform .15s}
+  .pub-card:hover{border-color:var(--forest);transform:translateY(-2px)}
+  .pub-card .logo-stub{height:28px;display:flex;align-items:center;gap:8px;font-family:"Fraunces",serif;font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin-bottom:14px}
+  .pub-card .logo-stub .glyph{width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-family:"Inter";font-weight:700;font-size:14px}
+  .pub-card .desc{font-size:12px;color:var(--ink-3);line-height:1.5}
+  .pub-card .one-click{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);margin-top:10px}
+
+  /* screen 5 */
+  .unlocked-list{list-style:none;padding:0;margin:0}
+  .unlocked-list li{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-2);font-size:13.5px;color:var(--ink)}
+  .unlocked-list li:last-child{border-bottom:0}
+  .unlocked-list .check{width:18px;height:18px;border-radius:50%;background:var(--moss);position:relative;flex:none;margin-top:2px}
+  .unlocked-list .check::after{content:"";position:absolute;left:5px;top:6px;width:6px;height:3px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg)}
+
+  .plan-card{background:#fff;border:1px solid var(--forest);border-radius:var(--r-lg);padding:32px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+  .plan-card::after{content:"";position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,var(--sage-tint) 0%,transparent 70%);pointer-events:none}
+  .plan-card h3{font-family:"Fraunces",serif;font-size:28px;font-weight:500;margin:0;letter-spacing:-.01em}
+  .plan-card .plan-sub{font-size:13px;color:var(--ink-3);margin:6px 0 22px}
+  .plan-feats{list-style:none;padding:0;margin:0 0 24px}
+  .plan-feats li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:13.5px}
+  .plan-feats-tight li{padding:6px 0;font-size:13px}
+  .plan-eyebrow{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--forest);background:var(--sage-tint);border:1px solid var(--sage-soft);padding:4px 8px;border-radius:99px;display:inline-block;position:relative;z-index:1}
+  .plan-feats .check{width:16px;height:16px;border-radius:50%;background:var(--sage-tint);border:1.5px solid var(--moss);position:relative;flex:none;margin-top:2px}
+  .plan-feats .check::after{content:"";position:absolute;left:3px;top:4px;width:6px;height:3px;border-left:1.5px solid var(--forest);border-bottom:1.5px solid var(--forest);transform:rotate(-45deg)}
+
+  /* misc */
+  .info-i{width:14px;height:14px;border-radius:50%;border:1px solid var(--ink-4);color:var(--ink-4);font-size:9px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-family:"Inter"}
+
+  /* hide all screens by default */
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.active{display:flex}
+
+  .screen-2 .stat .value.warn{color:var(--warn)}
+  .screen-2 .lede em{color:var(--warn);font-style:normal;font-weight:500}
+
+  .scroll{flex:1;overflow:auto}
+
+  /* right rail proof tiles */
+  .proof-stack{display:flex;flex-direction:column;gap:18px;width:380px}
+  .proof-tile{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:24px;box-shadow:var(--shadow-md)}
+  .proof-tile .num{font-family:"Fraunces",serif;font-size:42px;font-weight:500;letter-spacing:-.02em;color:var(--forest);line-height:1}
+  .proof-tile .tag-line{font-size:12px;color:var(--ink-3);margin-top:10px;line-height:1.4}
+  .proof-tile .src-line{font-size:11px;color:var(--ink-4);margin-top:12px;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+
+  .nav-cta-row{display:flex;align-items:center;gap:14px;margin-top:36px}
+
+  .small-link{font-size:13px;color:var(--ink-3);text-decoration:underline;text-decoration-color:var(--line)}
+  .small-link:hover{color:var(--ink);text-decoration-color:var(--ink-3)}
+
+  /* queries table trend cells (screen 2) */
+  .trend-cell{font-weight:700;font-size:14px}
+  .trend-cell.up{color:var(--forest-2)}
+  .trend-cell.down{color:var(--warn)}
+  .trend-cell.flat{color:var(--ink-3)}
+
+  /* screen 3 head + persistent pipeline pill */
+  .s3-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .pipeline-pill{display:inline-flex;align-items:center;gap:10px;background:var(--sage-tint);border:1px solid var(--sage-soft);color:var(--forest);padding:10px 16px;border-radius:99px;font-family:"Inter";font-weight:600;font-size:13px;letter-spacing:.01em;flex:none;margin-top:14px;box-shadow:0 1px 0 rgba(31,58,46,.04)}
+  .pipeline-pill.bump{animation:pipeBump .45s ease}
+  .pipeline-pill .pp-dot{width:8px;height:8px;border-radius:50%;background:var(--forest);box-shadow:0 0 0 0 rgba(31,58,46,.35);animation:pulseDot 2.4s infinite}
+  .pipeline-pill .pp-label{letter-spacing:.04em;text-transform:uppercase;font-size:11px;font-weight:700}
+  .pipeline-pill .pp-count{font-feature-settings:"tnum"}
+
+  /* screen 3 — 2-col layout with persistent pipeline panel */
+  .screen-3 .stage.s3-stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;height:100%}
+  .screen-3 .s3-left{padding:64px 64px 80px;overflow-y:auto;min-width:0}
+  .screen-3 .s3-right{position:sticky;top:0;height:100vh;background:#FBFAF3;border-left:1px solid var(--line);padding:32px 28px;overflow-y:auto;display:flex;flex-direction:column}
+  .pipe-panel{display:flex;flex-direction:column;gap:0;height:100%}
+  .pipe-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .pipe-panel-head .pp-title{font-family:Fraunces,serif;font-size:22px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+  .pipe-panel-head .pp-count-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--forest);background:var(--sage-tint);border:1px solid var(--sage-soft);padding:4px 10px;border-radius:99px;font-feature-settings:"tnum"}
+  .pipe-panel-head .pp-count-badge.bump{animation:pipeBump .45s ease}
+  .pipe-panel-sub{font-size:12px;color:var(--ink-3);margin-bottom:18px;line-height:1.5}
+  .pipe-list{display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;padding-right:4px;margin:0 -4px 0 0}
+  .pipe-item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 12px 11px 14px;display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:var(--ink);line-height:1.4;animation:pipeFadeIn .35s ease}
+  .pipe-item.featured{background:var(--sage-tint);border-color:var(--sage-soft)}
+  .pipe-item .ck{width:14px;height:14px;border-radius:50%;background:var(--forest);color:#fff;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+  .pipe-item .pi-body{flex:1;min-width:0}
+  .pipe-item .pi-title{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pipe-item .pi-meta{font-size:11px;color:var(--ink-3);margin-top:2px;font-feature-settings:"tnum"}
+  .pipe-item .pi-pin{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--forest);font-weight:700;margin-top:3px}
+  .pipe-empty{font-size:12px;color:var(--ink-3);font-style:italic;text-align:center;padding:24px 14px;border:1px dashed var(--line);border-radius:8px}
+  .pipe-foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--ink-3);line-height:1.5}
+  .pipe-build-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12.5px;color:var(--forest);font-weight:600;text-decoration:none;letter-spacing:.01em}
+  .pipe-build-link:hover{text-decoration:underline}
+  .pipe-build-link .arrow{transition:transform .15s ease}
+  .pipe-build-link:hover .arrow{transform:translateX(3px)}
+  .s3-bottom-cta{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:48px;padding:32px 24px 12px;text-align:center}
+  .s3-bottom-q{margin:0;font-size:14.5px;color:var(--ink-2);font-family:Fraunces,serif;font-style:italic}
+  .btn-secondary-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--forest);border:1.5px solid var(--forest);height:46px;padding:0 22px;border-radius:999px;font-size:13.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;transition:background .15s ease,color .15s ease}
+  .btn-secondary-outline:hover{background:var(--forest);color:#fff}
+  .btn-secondary-outline .arrow{transition:transform .15s ease}
+  .btn-secondary-outline:hover .arrow{transform:translateX(3px)}
+  @keyframes pipeFadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  /* mobile fallback */
+  @media (max-width:1100px){
+    .screen-3 .stage.s3-stage{grid-template-columns:1fr}
+    .screen-3 .s3-right{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;max-height:48vh;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.06);z-index:30}
+    .screen-3 .s3-left{padding:32px 28px 60vh}
+  }
+
+  /* screen 4 pipeline indicator */
+  .s4-pipe-indicator{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:#fff;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:18px}
+  .s4-pipe-indicator strong{color:var(--forest);font-weight:600}
+  @keyframes pipeBump{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  /* small inline dot used in featured opp footer */
+  .dot-inline{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--forest);margin-right:6px;vertical-align:middle}
+  .featured-pin{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--forest);background:var(--sage-tint);border:1px solid var(--sage-soft);padding:6px 12px;border-radius:99px}
+
+  /* explore platform modal */
+  .cap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .cap-card{padding:18px 20px;background:#FBF8F1;border:1px solid var(--line);border-radius:var(--r-md);position:relative}
+  .cap-card-soft{background:var(--sage-tint);border-color:var(--sage-soft)}
+  .cap-icon{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:10px;font-weight:600}
+  .cap-title{font-family:Fraunces,serif;font-size:18px;color:var(--ink);font-weight:500;letter-spacing:-.01em}
+  .cap-desc{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+
+  /* "Where to go next" modal */
+  .next-cards{display:flex;flex-direction:column;gap:14px}
+  .next-card{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;background:#FBF8F1;border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px}
+  .next-card .nc-preview{background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-height:104px;font-feature-settings:"tnum"}
+  .next-card .nc-body .nc-title{font-family:Fraunces,serif;font-size:18px;color:var(--ink);font-weight:500;letter-spacing:-.01em}
+  .next-card .nc-body .nc-desc{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.5}
+  /* preview variants */
+  .nc-row{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);align-items:center}
+  .nc-row.dim{color:var(--ink-4);font-style:italic;font-size:10.5px}
+  .nc-q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+  .nc-pct{color:var(--forest);font-weight:600}
+  .nc-feed-row{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-2)}
+  .nc-tag{font-size:9px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:99px;flex:none}
+  .nc-feed-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nc-time{font-size:9.5px;color:var(--ink-4);flex:none}
+  .nc-flow{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-2)}
+  .nc-flow-icon{width:20px;height:20px;border-radius:50%;background:var(--sage-tint);color:var(--forest);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+  .nc-flow-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nc-flow-count{font-size:10.5px;color:var(--ink-4)}
+  @media (max-width:640px){
+    .next-card{grid-template-columns:1fr}
+  }
+
+  /* social proof block (screen 1) */
+  .social-proof{margin-top:72px;border-top:1px solid var(--line);padding-top:24px;max-width:560px}
+
+  /* pipeline counter (screen 3) */
+  .pipeline-counter{display:inline-block;margin-top:14px;font-size:11px;color:var(--ink-3);background:#fff;border:1px solid var(--line);padding:4px 10px;border-radius:99px;letter-spacing:.02em;font-weight:500}
+  .pipeline-counter.has{background:var(--sage-tint);border-color:var(--sage-soft);color:var(--forest)}
+
+  /* pipeline button restyle (screen 3) */
+  .btn-pipeline{height:30px;padding:0 12px;font-size:12px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink-2);font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .15s ease;white-space:nowrap}
+  .btn-pipeline:hover{border-color:var(--forest);color:var(--forest);transform:translateY(-1px)}
+  .btn-pipeline.btn-marked{background:var(--forest);border-color:var(--forest);color:#fff}
+  .btn-pipeline.btn-marked:hover{background:var(--forest-2);color:#fff}
+  .sp-line{display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+  .sp-label{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+  .logo-text{font-family:"Fraunces",serif;font-weight:600;font-size:18px;color:var(--forest);letter-spacing:-.01em;line-height:1}
+  .sp-rating{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);margin-top:14px}
+  .sp-rating .stars{color:#C7991F;letter-spacing:1px;font-size:13px}
+  .sp-quote{margin:18px 0 0;font-family:"Fraunces",serif;font-style:italic;font-size:14px;color:var(--ink-3);line-height:1.5;max-width:60ch}
+
+</style>
+</head>
+<body>
+
+<!-- Inline botanical SVG (subtle line art for right rail) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="botanical" viewBox="0 0 600 800">
+      <g fill="none" stroke="#9FBA84" stroke-width="1" stroke-linecap="round" opacity=".55">
+        <!-- central stem -->
+        <path d="M300 60 Q310 200 300 360 Q290 520 300 740"/>
+        <!-- leaves cascading -->
+        <g>
+          <path d="M300 140 Q230 100 180 140 Q230 170 300 150"/>
+          <path d="M180 140 Q160 130 150 145"/>
+          <path d="M300 200 Q370 170 420 210 Q370 240 300 215"/>
+          <path d="M300 280 Q220 250 170 295 Q230 320 300 295"/>
+          <path d="M300 360 Q380 330 430 380 Q370 410 300 385"/>
+          <path d="M300 440 Q220 420 170 470 Q235 495 300 465"/>
+          <path d="M300 520 Q380 500 425 545 Q370 575 300 545"/>
+          <path d="M300 600 Q220 590 175 635 Q235 665 300 630"/>
+          <path d="M300 680 Q380 670 420 715 Q360 740 300 705"/>
+        </g>
+        <!-- flower at top -->
+        <g transform="translate(300 60)">
+          <circle r="3" fill="#9FBA84" stroke="none"/>
+          <path d="M-22 -8 Q-30 -20 -16 -28 Q-4 -22 0 -10"/>
+          <path d="M22 -8 Q30 -20 16 -28 Q4 -22 0 -10"/>
+          <path d="M-26 6 Q-44 0 -40 -16"/>
+          <path d="M26 6 Q44 0 40 -16"/>
+        </g>
+        <!-- side sprigs -->
+        <g transform="translate(110 380)">
+          <path d="M0 0 Q40 -40 90 -20"/>
+          <path d="M20 -10 Q14 -30 30 -38"/>
+          <path d="M50 -28 Q44 -50 64 -54"/>
+        </g>
+        <g transform="translate(490 280)">
+          <path d="M0 0 Q-40 -40 -90 -20"/>
+          <path d="M-20 -10 Q-14 -30 -30 -38"/>
+          <path d="M-50 -28 Q-44 -50 -64 -54"/>
+        </g>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <div class="topbar">
+    <a class="wordmark" href="#" id="homeLink" aria-label="Sage">
+      <span class="leaf" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22">
+          <path d="M3 21 C 3 12, 9 4, 21 3 C 20 14, 14 20, 5 21 Z" fill="#1F3A2E"/>
+          <path d="M3 21 C 8 16, 13 12, 21 3" stroke="#B7E04A" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="word">sage</span>
+    </a>
+    <div class="progress" id="dots">
+      <span class="dot" data-i="1"></span>
+      <span class="dot" data-i="2"></span>
+      <span class="dot" data-i="3"></span>
+      <span class="dot" data-i="4"></span>
+      <span class="dot" data-i="5"></span>
+    </div>
+  </div>
+
+  <a class="backlink" id="back" href="#" style="display:none">‹ Back</a>
+
+  <!-- ============ SCREEN 1 ============ -->
+  <section class="screen screen-1 active" data-screen="1">
+    <div class="stage">
+      <div class="left">
+        <div style="max-width:600px;margin-top:40px">
+          <h1 class="h1 serif" style="margin:0 0 18px">See where you show up in AI search. <em>Then own the conversation.</em></h1>
+          <p class="lede">Your buyers ask ChatGPT, Gemini, Google AI Overview, and Perplexity which tools to choose. We show you where you're being recommended — and where you're not. Then we help you take that share back.</p>
+
+          <div style="margin-top:42px;max-width:520px">
+            <div class="field">
+              <label for="urlField">Brand URL</label>
+              <div class="input">
+                <span class="prefix">https://</span>
+                <input id="urlField" type="text" value="harvey.ai" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="nav-cta-row">
+              <button class="btn btn-primary" id="cta1">
+                See My Visibility Report
+                <span class="arrow">→</span>
+              </button>
+              <span style="font-size:12px;color:var(--ink-4)">14-day free trial · No credit card · Cancel anytime</span>
+            </div>
+          </div>
+
+          <div class="social-proof">
+            <div class="sp-line">
+              <span class="sp-label">Trusted by content teams at</span>
+              <span class="logo-text">Carta</span>
+              <span class="logo-text">Webflow</span>
+              <span class="logo-text">Lightspeed</span>
+            </div>
+            <div class="sp-rating">
+              <span class="stars">★★★★★</span>
+              <span>4.6 on G2 · 1,500+ marketing teams</span>
+            </div>
+            <p class="sp-quote">“Webflow accelerated content refresh 5× and grew AI-sourced signups in days.”</p>
+          </div>
+        </div>
+      </div>
+      <div class="right">
+        <svg class="botanical" preserveAspectRatio="xMidYMid slice"><use href="#botanical"/></svg>
+        <div class="inner">
+          <div class="testimonial">
+            <div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=70&auto=format&fit=crop')"></div>
+            <blockquote>"We grew AI-attributed signups 6% with zero headcount growth. Sage made AEO operational, not aspirational."</blockquote>
+            <div class="who">Josh Grant</div>
+            <div class="role">VP Growth, Webflow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 2 ============ -->
+  <section class="screen screen-2" data-screen="2">
+    <!-- Loading state -->
+    <div class="stage" id="loadingStage">
+      <div class="left" style="justify-content:center">
+        <div class="loading-card" style="margin-top:-40px">
+          <span class="eyebrow" style="color:var(--ink-3)">Analyzing harvey.ai</span>
+          <h2 class="serif" style="font-size:30px;margin:14px 0 4px;font-weight:500">Stand by for your visibility report</h2>
+          <p style="font-size:13px;color:var(--ink-3);margin:0">Analyzing harvey.ai across ChatGPT, Gemini, Google AI Overview, and Perplexity…</p>
+          <div class="progress-bar"><span id="pbar"></span></div>
+          <div class="check-row" id="lr1"><span class="marker"></span><span>Comparing against Lexis+ AI, CoCounsel, Spellbook & vLex Vincent</span></div>
+          <div class="check-row" id="lr2"><span class="marker"></span><span>Auditing third-party citation sources (G2, Above the Law, ABA Journal…)</span></div>
+          <div class="check-row" id="lr3"><span class="marker"></span><span>Mapping 30 buyer-intent queries across ChatGPT, Gemini, Google AI Overview, and Perplexity</span></div>
+          <div class="check-row" id="lr4"><span class="marker"></span><span>Generating your visibility report</span></div>
+        </div>
+      </div>
+      <div class="right">
+        <svg class="botanical" preserveAspectRatio="xMidYMid slice"><use href="#botanical"/></svg>
+        <div class="inner">
+          <div class="testimonial">
+            <div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&q=70&auto=format&fit=crop')"></div>
+            <blockquote>"We grew AI-attributed signups 6% with zero headcount growth. Sage made AEO operational, not aspirational."</blockquote>
+            <div class="who">Josh Grant</div>
+            <div class="role">VP Growth, Webflow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report stage (revealed) -->
+    <div class="stage" id="reportStage" style="display:none;grid-template-columns:minmax(0,1fr) 460px">
+      <div class="left scroll" style="padding:64px 72px 80px">
+        <span class="eyebrow">Visibility Report · harvey.ai</span>
+        <h1 class="h1 serif" style="margin:14px 0 18px;font-size:48px;max-width:18ch">Harvey is winning law firms but <em>losing the AI search.</em></h1>
+        <p class="lede" style="max-width:64ch">
+          <em>Lexis+ AI is being recommended 2.4× more often</em> by ChatGPT, Gemini, Google AI Overview, and Perplexity — driven by 35 more G2 mentions, 15 more Above the Law features, and 10 more ABA Journal citations. Here's what's causing the gap and how to close it.
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px">
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="label">Brand Rank</div>
+              <div class="value">#3</div>
+              <div class="trend down">↓ Slipping</div>
+              <div class="sub">Lexis+ AI #1 · CoCounsel #2</div>
+            </div>
+            <div class="stat">
+              <div class="label">Mention Rate</div>
+              <div class="value">18.2<span class="unit">%</span></div>
+              <div class="trend down">↓ vs. category leader</div>
+              <div class="sub">Lexis+ AI: 71.4%</div>
+            </div>
+            <div class="stat">
+              <div class="label">Citation Rate</div>
+              <div class="value warn">8.4<span class="unit">%</span></div>
+              <div class="trend down">↓ 1.2% this week</div>
+              <div class="sub">Of all citing AI answers</div>
+            </div>
+            <div class="stat">
+              <div class="label">Avg Position</div>
+              <div class="value">2.6</div>
+              <div class="trend down">↓ behind leaders</div>
+              <div class="sub">Lexis+ AI is 1.3</div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <div class="h3 serif" style="font-size:18px">Mention Rate Rankings</div>
+              <span class="info-i">i</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-3);margin-bottom:14px">Across 4 AI engines · last 7 days</div>
+            <div>
+              <div class="lb-row">
+                <div class="lb-rank">1</div>
+                <div>
+                  <div class="lb-name">Lexis+ AI</div>
+                  <div class="lb-bar-wrap"><span class="lb-bar" style="width:100%"></span></div>
+                </div>
+                <div class="lb-pct">71.4%</div>
+              </div>
+              <div class="lb-row">
+                <div class="lb-rank">2</div>
+                <div>
+                  <div class="lb-name">Thomson Reuters CoCounsel</div>
+                  <div class="lb-bar-wrap"><span class="lb-bar" style="width:73%"></span></div>
+                </div>
+                <div class="lb-pct">52.1%</div>
+              </div>
+              <div class="lb-row you">
+                <div class="lb-rank">3</div>
+                <div>
+                  <div class="lb-name">Harvey<span class="you">You</span></div>
+                  <div class="lb-bar-wrap"><span class="lb-bar" style="width:25.6%"></span></div>
+                </div>
+                <div class="lb-pct">18.2%</div>
+              </div>
+              <div class="lb-row">
+                <div class="lb-rank">4</div>
+                <div>
+                  <div class="lb-name">Spellbook</div>
+                  <div class="lb-bar-wrap"><span class="lb-bar" style="width:13.2%"></span></div>
+                </div>
+                <div class="lb-pct">9.4%</div>
+              </div>
+              <div class="lb-row">
+                <div class="lb-rank">5</div>
+                <div>
+                  <div class="lb-name">vLex Vincent AI</div>
+                  <div class="lb-bar-wrap"><span class="lb-bar" style="width:7.1%"></span></div>
+                </div>
+                <div class="lb-pct">5.1%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Your top queries -->
+        <div class="card" style="margin-top:32px;overflow:hidden">
+          <div style="padding:24px 28px 12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="tag"><span class="dot" style="background:var(--moss)"></span>Buyer-intent queries</span>
+              <span class="eyebrow" style="color:var(--ink-3)">5 of 30 tracked</span>
+            </div>
+            <h3 class="h3 serif" style="margin:10px 0 4px;font-size:24px">How you're showing up by query</h3>
+            <p style="font-size:13.5px;color:var(--ink-3);max-width:60ch;margin:0">These are the queries your buyers are running. Below are the top opportunities to move them.</p>
+          </div>
+          <table class="tbl tbl-queries" style="margin-top:8px">
+            <thead>
+              <tr>
+                <th style="padding-left:28px">Query</th>
+                <th class="num">Mention rate</th>
+                <th class="num" style="padding-right:28px">Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding-left:28px">Best AI for law firms</td><td class="num">24.1%</td><td class="num trend-cell up" style="padding-right:28px">↑</td></tr>
+              <tr><td style="padding-left:28px">Harvey vs Lexis+ AI</td><td class="num">38.2%</td><td class="num trend-cell up" style="padding-right:28px">↑</td></tr>
+              <tr><td style="padding-left:28px">AI legal research tools</td><td class="num">12.4%</td><td class="num trend-cell down" style="padding-right:28px">↓</td></tr>
+              <tr><td style="padding-left:28px">Enterprise legal AI</td><td class="num">28.1%</td><td class="num trend-cell up" style="padding-right:28px">↑</td></tr>
+              <tr><td style="padding-left:28px">AI for contract review</td><td class="num">9.4%</td><td class="num trend-cell down" style="padding-right:28px">↓</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Where you're being out-cited -->
+        <div class="card" style="margin-top:32px;overflow:hidden">
+          <div style="padding:24px 28px 12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="tag warn"><span class="dot"></span>Authority gap</span>
+              <span class="eyebrow" style="color:var(--ink-3)">Third-party citation breakdown</span>
+            </div>
+            <h3 class="h3 serif" style="margin:10px 0 4px;font-size:24px">The authority gap</h3>
+            <p style="font-size:13.5px;color:var(--ink-3);max-width:60ch;margin:0">AI engines treat these sources as authoritative. Harvey appears less often in their content despite leading the market in adoption.</p>
+          </div>
+          <table class="tbl" style="margin-top:8px">
+            <thead>
+              <tr>
+                <th style="padding-left:28px">Source</th>
+                <th class="num">Cites Lexis+</th>
+                <th class="num">Cites Harvey</th>
+                <th class="num" style="padding-right:28px">Gap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="padding-left:28px"><strong>G2</strong> <span style="color:var(--ink-3)">· Software reviews</span></td><td class="num">47</td><td class="num">12</td><td class="num gap" style="padding-right:28px">−35</td></tr>
+              <tr><td style="padding-left:28px"><strong>Above the Law</strong> <span style="color:var(--ink-3)">· Editorial</span></td><td class="num">23</td><td class="num">8</td><td class="num gap" style="padding-right:28px">−15</td></tr>
+              <tr><td style="padding-left:28px"><strong>LawSites</strong> <span style="color:var(--ink-3)">· Bob Ambrogi</span></td><td class="num">18</td><td class="num">11</td><td class="num gap" style="padding-right:28px">−7</td></tr>
+              <tr><td style="padding-left:28px"><strong>ABA Journal</strong> <span style="color:var(--ink-3)">· Trade publication</span></td><td class="num">14</td><td class="num">4</td><td class="num gap" style="padding-right:28px">−10</td></tr>
+              <tr><td style="padding-left:28px"><strong>Artificial Lawyer</strong> <span style="color:var(--ink-3)">· Industry blog</span></td><td class="num">11</td><td class="num">9</td><td class="num gap" style="padding-right:28px">−2</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="nav-cta-row">
+          <button class="btn btn-primary" id="cta2">See My Top Opportunity <span class="arrow">→</span></button>
+          <span style="font-size:12px;font-style:italic;color:var(--ink-3)">Full report continues in the platform.</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <svg class="botanical" preserveAspectRatio="xMidYMid slice"><use href="#botanical"/></svg>
+        <div class="inner">
+          <div class="testimonial">
+            <div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=70&auto=format&fit=crop')"></div>
+            <blockquote>"We're not treating AEO like a side project. We're treating it like a potential edge. Sage makes that operational."</blockquote>
+            <div class="who">George Bonaci</div>
+            <div class="role">VP Growth &amp; Demand, Ramp</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 3 ============ -->
+  <section class="screen screen-3" data-screen="3">
+    <div class="stage s3-stage">
+      <div class="s3-left">
+        <span class="eyebrow">Step 3 · Build your pipeline</span>
+        <h1 class="h1 serif" style="margin:14px 0 14px;font-size:48px;max-width:26ch">From insight to pipeline. <em>Start with one article — build the queue.</em></h1>
+        <p class="lede" style="max-width:70ch">We analyzed 30 buyer-intent queries plus your earned media gaps. Start with the article that moves the needle most — queue the rest for when you're ready to scale.</p>
+
+        <!-- Featured opportunity hero -->
+        <div class="hero-opp" style="margin-top:36px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:32px;flex-wrap:wrap">
+            <div style="flex:1;min-width:380px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                <span class="tag green"><span class="dot"></span>Owned content</span>
+                <span class="tag lime">Highest projected lift</span>
+                <span class="tag">AEO-optimized buyer's guide</span>
+              </div>
+              <h2 class="h2 serif" style="margin:8px 0 0;max-width:22ch">AI for AmLaw 100 Firms: A 2026 Buyer's Guide</h2>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:Fraunces,serif;font-size:46px;line-height:1;color:var(--forest);font-weight:500;letter-spacing:-.02em">+22%</div>
+              <div style="font-size:12px;color:var(--ink-3);margin-top:6px;letter-spacing:.04em;text-transform:uppercase;font-weight:500">Projected lift on this query</div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta">
+              <div class="lbl">Monthly volume</div>
+              <div class="val">820 <small>buyer-intent prompts</small></div>
+            </div>
+            <div class="meta">
+              <div class="lbl">Current rank</div>
+              <div class="val">Not cited <small>Lexis+ #1 · CoCounsel #2</small></div>
+            </div>
+            <div class="meta">
+              <div class="lbl">Overall citation rate lift</div>
+              <div class="val">+3.8% <small>across full prompt set</small></div>
+            </div>
+            <div class="meta">
+              <div class="lbl">Timeline</div>
+              <div class="val">3 wks → first cite <small>7 wks → top 3</small></div>
+            </div>
+          </div>
+
+          <div class="why-block why-block-elevated">
+            <div class="lbl">Why this matters</div>
+            <p>Harvey already wins AmLaw 100 in product. The content gap is what's keeping you from winning AmLaw 100 in AI search.</p>
+          </div>
+
+          <div class="nav-cta-row" style="margin-top:24px">
+            <button class="btn btn-primary" id="cta3">Start with this article <span class="arrow">→</span></button>
+            <span class="featured-pin">✓ In pipeline</span>
+          </div>
+        </div>
+
+        <!-- 8 More -->
+        <div class="expand" id="exp1" style="margin-top:24px">
+          <div class="expand-head" data-expand="exp1">
+            <div class="left-side">
+              <span class="h3 serif" style="font-size:20px">8 More Content Opportunities</span>
+              <span class="count-pill">+15.2% projected combined lift</span>
+            </div>
+            <span class="chev-icon">▼</span>
+          </div>
+          <div class="expand-body">
+            <div class="opp-group">
+              <h4>Comparison content · 3</h4>
+              <div class="opp-row"><div class="title">Harvey vs Lexis+ AI: Which Wins for Your Firm Type</div><div class="vol">1,140 vol</div><div class="lift">+4.1% lift</div><button class="btn-pipeline pipeline-btn btn-marked" data-preadd="1" data-pipe-title="Harvey vs Lexis+ AI: Which Wins for Your Firm Type" data-pipe-meta="1,140 vol · +4.1% lift"><span class="pl">✓ In pipeline</span></button></div>
+              <div class="opp-row"><div class="title">Harvey vs Thomson Reuters CoCounsel: A Complete Comparison</div><div class="vol">740 vol</div><div class="lift">+2.6% lift</div><button class="btn-pipeline pipeline-btn btn-marked" data-preadd="1" data-pipe-title="Harvey vs Thomson Reuters CoCounsel: A Complete Comparison" data-pipe-meta="740 vol · +2.6% lift"><span class="pl">✓ In pipeline</span></button></div>
+              <div class="opp-row"><div class="title">Best Legal AI for Mid-Sized Law Firms (Under 200 Lawyers)</div><div class="vol">290 vol</div><div class="lift">+1.1% lift</div><button class="btn-pipeline pipeline-btn btn-marked" data-preadd="1" data-pipe-title="Best Legal AI for Mid-Sized Law Firms (Under 200 Lawyers)" data-pipe-meta="290 vol · +1.1% lift"><span class="pl">✓ In pipeline</span></button></div>
+            </div>
+            <div class="opp-group">
+              <h4>Use-case content · 3</h4>
+              <div class="opp-row"><div class="title">AI for Legal Due Diligence: A Step-by-Step Guide</div><div class="vol">640 vol</div><div class="lift">+2.2% lift</div><button class="btn-pipeline pipeline-btn" data-pipe-title="AI for Legal Due Diligence: A Step-by-Step Guide" data-pipe-meta="640 vol · +2.2% lift"><span class="pl">+ Add to pipeline</span></button></div>
+              <div class="opp-row"><div class="title">Contract Review with AI: 2026 Playbook for In-House Teams</div><div class="vol">520 vol</div><div class="lift">+1.8% lift</div><button class="btn-pipeline pipeline-btn" data-pipe-title="Contract Review with AI: 2026 Playbook for In-House Teams" data-pipe-meta="520 vol · +1.8% lift"><span class="pl">+ Add to pipeline</span></button></div>
+              <div class="opp-row"><div class="title">How AmLaw 100 Firms Are Using AI Agents in 2026</div><div class="vol">380 vol</div><div class="lift">+1.4% lift</div><button class="btn-pipeline pipeline-btn" data-pipe-title="How AmLaw 100 Firms Are Using AI Agents in 2026" data-pipe-meta="380 vol · +1.4% lift"><span class="pl">+ Add to pipeline</span></button></div>
+            </div>
+            <div class="opp-group">
+              <h4>Authority &amp; trust content · 2</h4>
+              <div class="opp-row"><div class="title">Legal AI Hallucination Rates: A 2026 Independent Benchmark</div><div class="vol">470 vol</div><div class="lift">+1.6% lift</div><button class="btn-pipeline pipeline-btn" data-pipe-title="Legal AI Hallucination Rates: A 2026 Independent Benchmark" data-pipe-meta="470 vol · +1.6% lift"><span class="pl">+ Add to pipeline</span></button></div>
+              <div class="opp-row"><div class="title">AI for Compliance and Regulatory Workflows</div><div class="vol">340 vol</div><div class="lift">+0.4% lift</div><button class="btn-pipeline pipeline-btn" data-pipe-title="AI for Compliance and Regulatory Workflows" data-pipe-meta="340 vol · +0.4% lift"><span class="pl">+ Add to pipeline</span></button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Earned media -->
+        <div class="earned-card" style="margin-top:24px">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap">
+            <div>
+              <span class="tag warn"><span class="dot"></span>Earned media · new</span>
+              <h2 class="h2 serif" style="margin:10px 0 6px;font-size:30px">5 Earned Media Opportunities</h2>
+              <p style="margin:0;max-width:64ch;color:var(--ink-2);font-size:14px;line-height:1.55">AI engines cite third-party authority sources. These are the highest-leverage gaps. Sage tracks them — your team or PR partner pursues them.</p>
+            </div>
+            <div style="text-align:right">
+              <div style="font-family:Fraunces,serif;font-size:36px;color:var(--warn);font-weight:500;line-height:1">−69</div>
+              <div style="font-size:11px;color:var(--ink-3);margin-top:6px;letter-spacing:.04em;text-transform:uppercase;font-weight:500">Total citation gap</div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px">
+            <div class="earned-row">
+              <div class="src">G2 <small>Software reviews</small></div>
+              <div class="desc">Get listed on G2's <em>Top Legal AI Software 2026</em> page + drive 50+ AmLaw 100 reviews.</div>
+              <div class="impact">−35 cites</div>
+              <button class="btn-pipeline pipeline-btn" data-pipe-title="G2" data-pipe-meta="Earned media · −35 cites"><span class="pl">+ Add to pipeline</span></button>
+            </div>
+            <div class="earned-row">
+              <div class="src">Above the Law <small>Editorial</small></div>
+              <div class="desc">Pursue editorial coverage of Lightfoot Franklin White and Reed Smith case studies.</div>
+              <div class="impact">−15 cites</div>
+              <button class="btn-pipeline pipeline-btn" data-pipe-title="Above the Law" data-pipe-meta="Earned media · −15 cites"><span class="pl">+ Add to pipeline</span></button>
+            </div>
+            <div class="earned-row">
+              <div class="src">LawSites <small>Bob Ambrogi</small></div>
+              <div class="desc">Analyst briefings on Harvey's mid-market expansion.</div>
+              <div class="impact">−7 cites</div>
+              <button class="btn-pipeline pipeline-btn" data-pipe-title="LawSites" data-pipe-meta="Earned media · −7 cites"><span class="pl">+ Add to pipeline</span></button>
+            </div>
+            <div class="earned-row">
+              <div class="src">ABA Journal <small>Trade publication</small></div>
+              <div class="desc">Contribute to annual legal tech survey + executive thought leadership.</div>
+              <div class="impact">−10 cites</div>
+              <button class="btn-pipeline pipeline-btn" data-pipe-title="ABA Journal" data-pipe-meta="Earned media · −10 cites"><span class="pl">+ Add to pipeline</span></button>
+            </div>
+            <div class="earned-row">
+              <div class="src">Artificial Lawyer <small>Industry blog</small></div>
+              <div class="desc">Deepen existing coverage with new case study series.</div>
+              <div class="impact">−2 cites</div>
+              <button class="btn-pipeline pipeline-btn" data-pipe-title="Artificial Lawyer" data-pipe-meta="Earned media · −2 cites"><span class="pl">+ Add to pipeline</span></button>
+            </div>
+          </div>
+
+          <p class="footer-note">Most AEO tools today focus on owned content production. Sage's prototype includes earned media tracking as a thought on the natural next product expansion.</p>
+        </div>
+
+        <div class="s3-bottom-cta">
+          <p class="s3-bottom-q">Want to see everything in the platform first?</p>
+          <a class="btn btn-secondary-outline" href="https://airops.com" target="_blank" rel="noopener">Build out my pipeline <span class="arrow">→</span></a>
+        </div>
+
+      </div>
+      <aside class="s3-right">
+        <div class="pipe-panel" id="pipePanel">
+          <div class="pipe-panel-head">
+            <div class="pp-title">Your pipeline</div>
+            <div class="pp-count-badge" id="pipePanelBadge"><span class="pp-dot" style="width:6px;height:6px;background:var(--forest);animation:none"></span><span class="pipe-n">1</span></div>
+          </div>
+          <div class="pipe-panel-sub">Click <em>+ Add to pipeline</em> on any opportunity below to queue more. Items here ship after your first article.</div>
+          <div class="pipe-list" id="pipeList">
+            <div class="pipe-item featured" data-pipe-id="featured">
+              <span class="ck">✓</span>
+              <div class="pi-body">
+                <div class="pi-title">AI for AmLaw 100 Firms: 2026 Buyer's Guide</div>
+                <div class="pi-meta">820 vol · +3.8% lift</div>
+                <div class="pi-pin">Shipping first</div>
+              </div>
+            </div>
+          </div>
+          <div class="pipe-foot">Your team — or Sage — works through the queue in projected-lift order. You can re-prioritize anytime.</div>
+          <a class="pipe-build-link" href="https://airops.com" target="_blank" rel="noopener">Build out my pipeline <span class="arrow">→</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 4 ============ -->
+  <section class="screen screen-4" data-screen="4">
+    <div class="stage full">
+      <div class="left scroll" style="padding:64px 88px 80px;max-width:1180px;margin:0 auto;width:100%">
+        <div class="s4-pipe-indicator"><span class="pp-dot" style="width:6px;height:6px;background:var(--forest)"></span>Pipeline: <strong><span class="pipe-n">1</span> item<span class="pipe-plural"></span></strong> · Building #1 of <span class="pipe-n">1</span></div>
+        <span class="eyebrow">Step 4 · Auto-completion</span>
+        <h1 class="h1 serif" style="margin:14px 0 14px;font-size:48px">Your article is ready.</h1>
+        <p class="lede">AEO-optimized for the queries Lexis+ AI is winning. Just publish to your CMS.</p>
+
+        <div class="step-track" style="margin-top:32px">
+          <span class="step"><span class="check"></span>Content brief generated <span style="color:var(--ink-3);font-size:12px;margin-left:4px">· auto</span></span>
+          <span class="step"><span class="check"></span>Article written in Harvey's brand voice <span style="color:var(--ink-3);font-size:12px;margin-left:4px">· auto</span></span>
+          <span class="step"><span class="check"></span>Internal links + schema markup added <span style="color:var(--ink-3);font-size:12px;margin-left:4px">· auto</span></span>
+        </div>
+
+        <div class="article-preview">
+          <div class="doc">
+            <div class="doc-page">
+              <div class="l t"></div>
+              <div class="l med"></div>
+              <div class="l"></div>
+              <div class="l short"></div>
+              <div class="l s"></div>
+              <div class="l"></div>
+              <div class="l med"></div>
+              <div class="l short"></div>
+              <div class="l s"></div>
+              <div class="l"></div>
+              <div class="l med"></div>
+            </div>
+            <div style="margin-top:18px;display:flex;gap:6px;justify-content:center">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--moss)"></span>
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--ink-4);opacity:.4"></span>
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--ink-4);opacity:.4"></span>
+            </div>
+          </div>
+          <div class="article-meta">
+            <h3>The Definitive Guide to AI Tools for AmLaw 100 Firms (2026 Buyer's Guide)</h3>
+            <div class="meta-line"><span class="k">Word count</span><span class="v">3,420 words</span></div>
+            <div class="meta-line"><span class="k">Schema</span><span class="v">FAQ + Organization + ProfessionalService <span class="ok">✓ implemented</span></span></div>
+            <div class="meta-line"><span class="k">Internal links</span><span class="v">14 <span class="ok">✓ added</span> <span style="color:var(--ink-3);font-size:12px">— Harvey product, Vault overview, Reed Smith case study, Allen &amp; Overy testimonial…</span></span></div>
+            <div class="meta-line"><span class="k">Brand voice</span><span class="v"><span class="ok">✓ matched</span> from 6 reference URLs</span></div>
+            <div class="meta-line"><span class="k">Target queries</span><span class="v">12 buyer-intent · 820 vol/mo</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;display:flex;justify-content:center">
+          <button class="btn btn-primary" id="openPreview" style="height:52px;padding:0 28px;font-size:14.5px">Preview &amp; edit article <span class="arrow">→</span></button>
+        </div>
+
+        <h3 class="h3 serif" style="margin:40px 0 4px;font-size:22px">Publish to your CMS</h3>
+        <p style="margin:0;font-size:13.5px;color:var(--ink-3)">Or download the rendered HTML and hand it to your team.</p>
+
+        <div class="pub-grid">
+          <button class="pub-card" data-pub="Webflow">
+            <span class="selected-tag">✓ Selected</span>
+            <div class="logo-stub"><span class="glyph" style="background:#1F3A2E">W</span> Webflow</div>
+            <div class="desc">Publish a new CMS item under <span style="color:var(--ink)">Resources / Buyer's Guides</span>. Schema and internal links carry over.</div>
+            <span class="one-click">One-click publish</span>
+          </button>
+          <button class="pub-card" data-pub="Contentful">
+            <span class="selected-tag">✓ Selected</span>
+            <div class="logo-stub"><span class="glyph" style="background:#5B4A6E">C</span> Contentful</div>
+            <div class="desc">Recommended for enterprise legal — most AmLaw firms ship through Contentful, not WordPress.</div>
+            <span class="one-click">One-click publish · suggested</span>
+          </button>
+          <button class="pub-card" data-pub="Download HTML">
+            <span class="selected-tag">✓ Selected</span>
+            <div class="logo-stub"><span class="glyph" style="background:#697569">↓</span> Download HTML</div>
+            <div class="desc">Rendered HTML with schema and internal links inlined. Hand off to your dev team or paste into any CMS.</div>
+            <span class="one-click" style="color:var(--ink-3)">Manual</span>
+          </button>
+        </div>
+
+        <div class="nav-cta-row" style="margin-top:36px">
+          <button class="btn btn-primary disabled" id="cta4"><span id="cta4Label">Select a destination to publish</span> <span class="arrow">→</span></button>
+          <div class="pub-loader" id="pubLoader"><span class="spinner"></span><span id="pubLoaderText">Publishing…</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 5 ============ -->
+  <section class="screen screen-5" data-screen="5">
+    <div class="stage">
+      <div class="left" style="padding:72px 72px 64px;overflow:auto">
+        <span class="eyebrow">Step 5 · You're in the platform</span>
+
+        <div class="live-confirm" style="margin-top:14px">
+          <span class="check-circle"></span>
+          <div style="flex:1">
+            <div>Article live at: <span class="url">harvey.ai/resources/best-ai-amlaw-100</span></div>
+            <a class="live-link" href="#">View live article ↗</a>
+          </div>
+        </div>
+
+        <h1 class="h1 serif" style="margin:32px 0 14px;font-size:48px;max-width:20ch">You just made AI search work for you. <em>Now scale it.</em></h1>
+        <p class="lede" style="max-width:64ch">Your article is live and citation tracking is running. You have <strong><span class="pipe-n-rest">0</span> more opportunit<span class="pipe-rest-plural">y</span></strong> ready to ship in the platform. The platform is now scaling the work for you.</p>
+
+        <div class="card card-pad running-card" style="margin-top:36px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <h3 class="h3 serif" style="margin:0;font-size:20px">Now running in your AirOps workspace.</h3>
+            <span class="tag green"><span class="dot"></span>Live</span>
+          </div>
+          <div class="running-list">
+            <div class="running-row">
+              <div class="r-icon">
+                <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="20" height="20" rx="3"/><path d="M8 18l3-4 3 2 5-6"/><circle cx="21" cy="10" r="1.4" fill="currentColor"/></svg>
+              </div>
+              <div class="r-body">
+                <div class="r-title">Citations dashboard</div>
+                <div class="r-desc">Tracking 30 buyer-intent queries across ChatGPT, Gemini, Google AI Overview, and Perplexity · Updates daily</div>
+                <div class="r-mini"><span class="mini-bar" style="--h:34%"></span><span class="mini-bar" style="--h:48%"></span><span class="mini-bar" style="--h:42%"></span><span class="mini-bar" style="--h:58%"></span><span class="mini-bar" style="--h:54%"></span><span class="mini-bar" style="--h:68%"></span><span class="mini-bar" style="--h:74%"></span></div>
+              </div>
+            </div>
+            <div class="running-row">
+              <div class="r-icon">
+                <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 6h18M5 12h18M5 18h12"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/></svg>
+              </div>
+              <div class="r-body">
+                <div class="r-title">Opportunity pipeline</div>
+                <div class="r-desc"><span class="pipe-n">1</span> item<span class="pipe-plural"></span> active · Sorted by projected lift</div>
+                <div class="r-mini r-rows"><span class="mini-row" style="--w:92%"></span><span class="mini-row" style="--w:74%"></span><span class="mini-row" style="--w:58%"></span></div>
+              </div>
+            </div>
+            <div class="running-row">
+              <div class="r-icon">
+                <svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="14" cy="14" r="9"/><path d="M14 8v6l4 2"/></svg>
+              </div>
+              <div class="r-body">
+                <div class="r-title">Competitor monitoring</div>
+                <div class="r-desc">Daily alerts when Lexis+, CoCounsel, or others move</div>
+                <div class="r-mini r-pulse"><span class="pulse-dot"></span><span class="pulse-line"></span><span class="pulse-tag">Lexis+ · +3 cites today</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:30px">
+          <a class="btn btn-primary" id="buildPipelineCta" href="https://airops.com" target="_blank" rel="noopener" style="height:60px;padding:0 32px;font-size:16px;display:inline-flex;align-items:center;text-decoration:none">Build out my pipeline <span class="arrow">→</span></a>
+        </div>
+      </div>
+      <div class="right" style="background:linear-gradient(180deg,var(--bg-2),#EBE3CF)">
+        <svg class="botanical" preserveAspectRatio="xMidYMid slice"><use href="#botanical"/></svg>
+        <div class="inner" style="align-items:flex-start;padding:72px 48px">
+          <div class="plan-card" style="width:100%;max-width:420px">
+            <span class="plan-eyebrow">For larger teams</span>
+            <h3 style="margin-top:8px">AirOps Enterprise</h3>
+            <div class="plan-sub">Custom plans for AmLaw 100 and Fortune 500 legal teams</div>
+            <ul class="plan-feats plan-feats-tight">
+              <li><span class="check"></span><div>Unlimited content production</div></li>
+              <li><span class="check"></span><div>Earned media tracking</div></li>
+              <li><span class="check"></span><div>Dedicated content strategist</div></li>
+            </ul>
+            <button class="btn btn-primary" id="talkSales" style="width:100%;justify-content:center;height:52px;font-size:15px">Talk to Sales <span class="arrow">→</span></button>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="credit">
+  Built with Claude by Kat for AirOps
+</div>
+
+<!-- Article preview modal -->
+<div class="modal-bg" id="articleModal">
+  <div class="modal modal-wide" role="dialog" aria-labelledby="articleModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="articleModalTitle">The Definitive Guide to AI Tools for AmLaw 100 Firms (2026 Buyer's Guide)</h3>
+        <div class="meta">3,420 words · FAQ + Organization schema · 14 internal links · <span style="color:var(--forest);font-weight:600">Editable</span></div>
+      </div>
+      <button class="modal-close" data-close="articleModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-2col">
+    <div class="modal-body">
+      <p>Choosing the right AI platform for an AmLaw 100 firm requires evaluating more than feature lists. The leading firms have moved past experimentation — AI is now the operating layer for high-volume, high-stakes legal work.</p>
+      <p>This guide synthesizes how the top legal AI platforms — Harvey, Lexis+ AI, Thomson Reuters CoCounsel, Spellbook, and vLex Vincent — compare across the dimensions that matter most for firms of 200+ attorneys: workflow integration depth, agentic capability, security posture, and the day-to-day experience of associates and partners actually using the product.</p>
+
+      <h4>Evaluation Framework</h4>
+      <p>We evaluated each platform across four weighted dimensions. Workflow integration depth carries the most weight (35%) because adoption fails when AI sits adjacent to the work rather than inside it. Agentic capability (25%) reflects the shift from prompt-and-paste assistants to systems that can plan and execute multi-step matters. Security and compliance (25%) covers SOC 2 Type II, ISO 27001, model isolation, and matter-level data segregation. Quality and accuracy (15%) captures hallucination rates on jurisdiction-specific case law and statutory interpretation.</p>
+      <p>Harvey scored highest on workflow integration depth (9.2/10) on the strength of its iManage and NetDocuments integrations and partner-led deployment model. Thomson Reuters CoCounsel led on quality (8.9/10) thanks to deep Westlaw integration. Lexis+ AI took agentic capability (8.6/10) with its multi-step matter automation released in Q1 2026.</p>
+
+      <h4>Workflow Integration Depth</h4>
+      <p>The strongest predictor of firmwide adoption is whether the AI lives inside the documents and workflows attorneys already use. Harvey's Vault product has set the bar here — partners can drop a 400-document due diligence set into a matter and get structured output back in their existing review tools without switching context. Lexis+ AI takes a different approach, anchoring AI to the Lexis research environment associates already live in.</p>
+      <p>Spellbook is the strongest fit for transactional teams working primarily in Microsoft Word; its in-document review and clause suggestion experience is the most mature in the category. vLex Vincent is the leader for multinational firms that need cross-jurisdictional research across civil and common law systems.</p>
+
+      <h4>Agentic Capability</h4>
+      <p>2026 is the year legal AI moved from "answers questions" to "completes matters." The platforms differ sharply on what they'll let an agent do without human approval. Harvey's agent framework requires explicit partner sign-off at three checkpoints — research synthesis, drafting, and external sending — which slows execution but maps to how firms actually allocate professional responsibility.</p>
+      <p>CoCounsel takes a more autonomous approach in regulated workflows, with audit trails surfaced after the fact. Firms with strong technology committees tend to prefer Harvey's checkpoint model; firms optimizing for throughput on commodity work tend to prefer CoCounsel's.</p>
+
+      <h4>Security and Compliance</h4>
+      <p>All five platforms have SOC 2 Type II and ISO 27001. The differentiation is at the matter-isolation layer. Harvey, Lexis+ AI, and CoCounsel all offer dedicated tenant deployments for AmLaw 100 firms with full data residency control. Spellbook and vLex are still building toward this for the largest customers.</p>
+      <p>For firms with cleared work, only Harvey and CoCounsel currently meet ITAR and CMMC Level 2 requirements. This is decisive for firms with significant defense, aerospace, or federal practice areas.</p>
+
+      <h4>What This Means for Your Firm</h4>
+      <p>If you're an AmLaw 100 firm with a mature professional development organization and strong technology committee, Harvey's combination of workflow depth, partner-checkpointed agentic capability, and ITAR/CMMC posture is the strongest match. Mid-market firms (50-200 attorneys) optimizing for time-to-value should evaluate Spellbook for transactional work and Lexis+ AI for litigation. Firms with significant cross-border practice should evaluate vLex Vincent first.</p>
+      <p>The platforms are converging on capability faster than most procurement cycles can keep up. The right answer for most firms in 2026 is not "pick one platform forever" — it's "pick the platform that fits this year's highest-volume practice area, then re-evaluate annually."</p>
+    </div>
+    <aside class="edit-rail">
+      <div class="rail-label">Edit affordances</div>
+      <button class="edit-btn" data-edit-tip><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>Edit content<span class="edit-tooltip">Edit available in platform</span></button>
+      <button class="edit-btn" data-edit-tip><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="1.5"/><path d="M21 17l-6-6-9 9"/></svg>Add images<span class="edit-tooltip">Edit available in platform</span></button>
+      <button class="edit-btn" data-edit-tip><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="9"/></svg>Adjust tone<span class="edit-tooltip">Edit available in platform</span></button>
+      <button class="edit-btn" data-edit-tip><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>Regenerate section<span class="edit-tooltip">Edit available in platform</span></button>
+    </aside>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" data-close="articleModal">Looks good — back to publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Talk to sales modal -->
+<div class="modal-bg" id="salesModal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-head">
+      <div>
+        <h3>Schedule a call with the AirOps Enterprise team</h3>
+        <div class="meta" style="margin-top:6px;line-height:1.5;max-width:60ch">30-minute walkthrough of your AEO opportunity, custom roadmap, and pricing</div>
+      </div>
+      <button class="modal-close" data-close="salesModal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <span class="eyebrow">May 2026 · Pacific Time</span>
+        <span style="font-size:12px;color:var(--ink-3)">All times Mon–Fri</span>
+      </div>
+      <div class="cal">
+        <div class="cal-day"><div class="dow">Mon</div><div class="date">4</div><span class="cal-slot">9:30 AM</span><span class="cal-slot">11:00 AM</span><span class="cal-slot">2:00 PM</span></div>
+        <div class="cal-day"><div class="dow">Tue</div><div class="date">5</div><span class="cal-slot">10:00 AM</span><span class="cal-slot">1:30 PM</span><span class="cal-slot">3:00 PM</span><span class="cal-slot">4:30 PM</span></div>
+        <div class="cal-day"><div class="dow">Wed</div><div class="date">6</div><span class="cal-slot">9:00 AM</span><span class="cal-slot">11:30 AM</span><span class="cal-slot">2:30 PM</span></div>
+        <div class="cal-day"><div class="dow">Thu</div><div class="date">7</div><span class="cal-slot">10:30 AM</span><span class="cal-slot">12:00 PM</span><span class="cal-slot">3:30 PM</span><span class="cal-slot">5:00 PM</span></div>
+        <div class="cal-day"><div class="dow">Fri</div><div class="date">8</div><span class="cal-slot">9:30 AM</span><span class="cal-slot">11:00 AM</span><span class="cal-slot">1:00 PM</span></div>
+      </div>
+      <p style="margin-top:18px;font-size:12px;color:var(--ink-3);font-style:italic">Don't see a time that works? Reply to your trial confirmation email and we'll find one.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span class="check-mini"></span><span id="toastText"></span></div>
+
+<!-- Build pipeline / Where to go next modal -->
+
+<script>
+  const screens = document.querySelectorAll('.screen');
+  const dots = document.querySelectorAll('#dots .dot');
+  const back = document.getElementById('back');
+  let cur = 1;
+
+  function go(n){
+    cur = n;
+    screens.forEach(s => s.classList.toggle('active', +s.dataset.screen === n));
+    dots.forEach((d,i) => {
+      d.classList.toggle('active', i+1 === n);
+      d.classList.toggle('done', i+1 < n);
+    });
+    back.style.display = n > 1 ? 'inline-flex' : 'none';
+    window.scrollTo({top:0});
+    document.querySelectorAll('.scroll').forEach(el => el.scrollTop = 0);
+    if (n === 2) runLoading();
+  }
+
+  back.addEventListener('click', e => { e.preventDefault(); if (cur>1) go(cur-1); });
+  document.getElementById('homeLink').addEventListener('click', e => { e.preventDefault(); go(1); });
+  document.getElementById('cta1').addEventListener('click', () => go(2));
+  document.getElementById('cta2').addEventListener('click', () => go(3));
+  document.getElementById('cta3').addEventListener('click', () => go(4));
+  document.getElementById('cta4').addEventListener('click', () => go(5));
+
+  // edit affordances tooltip (article modal)
+  document.querySelectorAll('[data-edit-tip]').forEach(btn => {
+    const tip = btn.querySelector('.edit-tooltip');
+    let hideTimer;
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      clearTimeout(hideTimer);
+      tip.classList.add('show');
+      hideTimer = setTimeout(() => tip.classList.remove('show'), 1600);
+    });
+  });
+
+  // expandable section
+  document.querySelectorAll('[data-expand]').forEach(h => {
+    h.addEventListener('click', () => {
+      const id = h.dataset.expand;
+      document.getElementById(id).classList.toggle('open');
+    });
+  });
+
+  // Mark for Pipeline toggle (screen 3 earned media)
+  // Pipeline state — featured opp pre-added (count starts at 1)
+  function updatePipelineCounter(){
+    const added = document.querySelectorAll('.pipeline-btn.btn-marked').length;
+    const total = added + 1; // featured opp is pre-added
+    const rest = added; // "more opportunities" excluding the one being shipped
+    document.querySelectorAll('.pipe-n').forEach(el => el.textContent = total);
+    document.querySelectorAll('.pipe-plural').forEach(el => el.textContent = total === 1 ? '' : 's');
+    document.querySelectorAll('.pipe-n-rest').forEach(el => el.textContent = rest);
+    document.querySelectorAll('.pipe-rest-plural').forEach(el => el.textContent = rest === 1 ? 'y' : 'ies');
+    const badge = document.getElementById('pipePanelBadge');
+    if (badge){
+      badge.classList.remove('bump');
+      void badge.offsetWidth;
+      badge.classList.add('bump');
+    }
+  }
+  function addToPipeList(btn){
+    const list = document.getElementById('pipeList');
+    if (!list) return;
+    const id = 'pipe-' + (btn.dataset.pipeId || (btn.dataset.pipeTitle || '').replace(/\W+/g, '-').toLowerCase());
+    btn.dataset.pipeRefId = id;
+    if (document.getElementById(id)) return;
+    const item = document.createElement('div');
+    item.className = 'pipe-item';
+    item.id = id;
+    item.innerHTML = '<span class="ck">✓</span><div class="pi-body"><div class="pi-title">' +
+      (btn.dataset.pipeTitle || 'Opportunity') + '</div><div class="pi-meta">' +
+      (btn.dataset.pipeMeta || '') + '</div></div>';
+    list.appendChild(item);
+  }
+  function removeFromPipeList(btn){
+    const id = btn.dataset.pipeRefId;
+    if (!id) return;
+    const node = document.getElementById(id);
+    if (node) node.remove();
+  }
+  document.querySelectorAll('.pipeline-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const label = btn.querySelector('.pl');
+      if (btn.classList.contains('btn-marked')) {
+        btn.classList.remove('btn-marked');
+        label.textContent = '+ Add to pipeline';
+        removeFromPipeList(btn);
+      } else {
+        btn.classList.add('btn-marked');
+        label.textContent = '✓ In pipeline';
+        addToPipeList(btn);
+      }
+      updatePipelineCounter();
+    });
+  });
+  // Seed pre-added rows into the pipeline panel on init
+  document.querySelectorAll('.pipeline-btn.btn-marked[data-preadd="1"]').forEach(btn => addToPipeList(btn));
+  updatePipelineCounter();
+
+  // Publish destination selection
+  let selectedPub = null;
+  const cta4 = document.getElementById('cta4');
+  const cta4Label = document.getElementById('cta4Label');
+  document.querySelectorAll('.pub-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.pub-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedPub = card.dataset.pub;
+      cta4.classList.remove('disabled');
+      cta4Label.textContent = selectedPub === 'Download HTML' ? 'Download HTML' : 'Publish to ' + selectedPub;
+    });
+  });
+
+  // Publish CTA → loader → screen 5
+  cta4.addEventListener('click', () => {
+    if (cta4.classList.contains('disabled') || !selectedPub) return;
+    const loader = document.getElementById('pubLoader');
+    const loaderText = document.getElementById('pubLoaderText');
+    loaderText.textContent = selectedPub === 'Download HTML' ? 'Preparing download…' : 'Publishing to ' + selectedPub + '…';
+    loader.classList.add('show');
+    cta4.classList.add('disabled');
+    setTimeout(() => {
+      loader.classList.remove('show');
+      cta4.classList.remove('disabled');
+      go(5);
+    }, 1500);
+  });
+
+  // Modals
+  function openModal(id){ document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal(id){ document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-bg').forEach(bg => {
+    bg.addEventListener('click', e => { if (e.target === bg) closeModal(bg.id); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-bg.open').forEach(m => closeModal(m.id));
+  });
+
+  const openPreview = document.getElementById('openPreview');
+  if (openPreview) openPreview.addEventListener('click', e => { e.preventDefault(); openModal('articleModal'); });
+
+  const talkSales = document.getElementById('talkSales');
+  if (talkSales) talkSales.addEventListener('click', () => openModal('salesModal'));
+
+  const buildPipelineCta = document.getElementById('buildPipelineCta');
+  // buildPipelineCta is now a real anchor to airops.com — no JS needed
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    document.getElementById('toastText').textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+  const continueTrial = document.getElementById('continueTrial');
+  if (continueTrial) continueTrial.addEventListener('click', e => {
+    e.preventDefault();
+    showToast("Trial continues — full platform access for 14 more days. We'll email you in 7 days with your citation lift progress.");
+  });
+
+  // loading state
+  let loadingDone = false;
+  function runLoading(){
+    const loadingStage = document.getElementById('loadingStage');
+    const reportStage = document.getElementById('reportStage');
+    if (loadingDone){
+      loadingStage.style.display = 'none';
+      reportStage.style.display = 'grid';
+      return;
+    }
+    loadingStage.style.display = 'grid';
+    reportStage.style.display = 'none';
+    const pbar = document.getElementById('pbar');
+    const rows = ['lr1','lr2','lr3','lr4'].map(id => document.getElementById(id));
+    rows.forEach(r => r.classList.remove('done'));
+    pbar.style.width = '0%';
+
+    let pct = 0;
+    const total = 2000;
+    const start = performance.now();
+    function tick(t){
+      const elapsed = t - start;
+      pct = Math.min(100, (elapsed/total)*100);
+      pbar.style.width = pct + '%';
+      rows.forEach((r,i) => {
+        if (pct > (i+1)*22) r.classList.add('done');
+      });
+      if (pct < 100) requestAnimationFrame(tick);
+      else {
+        rows.forEach(r => r.classList.add('done'));
+        setTimeout(() => {
+          loadingStage.style.display = 'none';
+          reportStage.style.display = 'grid';
+          loadingDone = true;
+        }, 280);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+</script>
+
+</body>
+</html>
